@@ -26,3 +26,10 @@ Every push or pull request to main runs offline unit tests and builds a Windows 
 
 ## Diagnostics and privacy
 Use Stop scan to cancel queued requests; active requests finish first. Hostname resolution depends on the OS and can outlast the DNS query timeout. Appearance preferences are saved locally. Provider scan uses the selected catalog's declared protocols; custom providers can use all six protocols. The build pipeline includes a packaged GUI startup smoke test. No live DNS connectivity or censorship claims are made by offline tests.
+
+<!-- ui-design-concept -->
+## UI design concept (illustration)
+
+![AI-generated design concept, not an actual screenshot](docs/design-concepts/ui-concept.png)
+
+This is an AI-generated design exploration with illustrative data and possible future features, not a screenshot or evidence of live testing. See the documentation above for current capabilities and limitations.
