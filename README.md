@@ -14,7 +14,12 @@ Quick test uses the selected protocol and custom port. Provider scan uses standa
 python -m pip install pyinstaller
 python -m PyInstaller --noconfirm --onefile --windowed --name DNS-Network-Analyzer --add-data "providers.json;." --collect-all dns --collect-all aioquic app.py
 ```
-The Windows workflow builds an artifact on manual dispatch. No telemetry is included. Exported reports contain target addresses and DNS queries; review before sharing.
+The Windows workflow builds on pushes and pull requests to main, and on manual dispatch. No telemetry is included. Exported reports contain target addresses and DNS queries; review before sharing.
 
 ## Roadmap
 Continuous monitoring, controlled authoritative-server comparison, IPv6 presets, history persistence, and dedicated leak diagnostics.
+
+## Automated builds and releases
+[Windows builds](https://github.com/A3omrani/DNSStudio/actions/workflows/windows.yml) · [Downloads](https://github.com/A3omrani/DNSStudio/releases)
+
+Every push or pull request to main runs offline unit tests and builds a Windows executable. Successful main builds publish a release for the version in `VERSION` if it does not already exist. Existing releases are never replaced automatically. Update VERSION and CHANGELOG.md together for each future release. SHA256SUMS.txt is included with releases. Builds are unsigned; tests do not establish live network or hardware compatibility.

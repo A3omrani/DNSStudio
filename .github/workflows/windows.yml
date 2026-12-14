@@ -1,17 +1,67 @@
-name: Windows build
-on: [workflow_dispatch]
+name: Windows build and release
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   build:
     runs-on: windows-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install -r requirements.txt pyinstaller
-      - run: python -m compileall app.py engine.py
-      - run: python -m PyInstaller --noconfirm --onefile --windowed --name DNS-Network-Analyzer --add-data "providers.json;." --collect-all dns --collect-all aioquic app.py
+          cache: pip
+      - run: python -m pip install -r requirements.txt "pyinstaller>=6.11,<7"
+      - run: python -m compileall app.py engine.py test_engine.py
+      - run: python -m unittest discover -v
+      - name: Build Windows executable
+        run: python -m PyInstaller --noconfirm --clean --onefile --windowed --name DNSStudio --add-data "providers.json;." --collect-all dns --collect-all aioquic app.py
+      - name: Verify executable exists
+        shell: pwsh
+        run: |
+          if (!(Test-Path "dist/DNSStudio.exe")) { throw "Executable not found" }
+          if ((Get-Item "dist/DNSStudio.exe").Length -le 0) { throw "Executable is empty" }
       - uses: actions/upload-artifact@v4
         with:
-          name: DNS-Network-Analyzer-Windows
-          path: dist/*.exe
+          name: DNSStudio-Windows
+          path: dist/DNSStudio.exe
+          if-no-files-found: error
+  release:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: DNSStudio-Windows
+          path: release
+      - name: Publish new version only
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          COMMIT_SHA: ${{ github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(tr -d '\r\n' < VERSION)"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Invalid VERSION"; exit 1; }
+          tag="v$version"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag already exists; not overwriting."
+            exit 0
+          fi
+          sha256sum "release/DNSStudio.exe" | sed 's|release/||' > release/SHA256SUMS.txt
+          gh release create "$tag" "release/DNSStudio.exe" release/SHA256SUMS.txt --target "$COMMIT_SHA" --title "DNSStudio $tag" --notes "Automated Windows build. Unit tests passed; live GUI and hardware behavior are not certified. See README for limitations."
