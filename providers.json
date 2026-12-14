@@ -1,0 +1,9 @@
+[
+{"name":"Cloudflare","primary":"1.1.1.1","secondary":"1.0.0.1","sni":"cloudflare-dns.com","doh":"https://cloudflare-dns.com/dns-query","protocols":["UDP","TCP","DoT","DoH","HTTP3"]},
+{"name":"Google","primary":"8.8.8.8","secondary":"8.8.4.4","sni":"dns.google","doh":"https://dns.google/dns-query","protocols":["UDP","TCP","DoT","DoH"]},
+{"name":"Quad9","primary":"9.9.9.9","secondary":"149.112.112.112","sni":"dns.quad9.net","doh":"https://dns.quad9.net/dns-query","protocols":["UDP","TCP","DoT","DoH"]},
+{"name":"AdGuard","primary":"94.140.14.14","secondary":"94.140.15.15","sni":"dns.adguard-dns.com","doh":"https://dns.adguard-dns.com/dns-query","protocols":["UDP","TCP","DoT","DoH","DoQ"]},
+{"name":"OpenDNS","primary":"208.67.222.222","secondary":"208.67.220.220","sni":"","doh":"https://doh.opendns.com/dns-query","protocols":["UDP","TCP","DoH"]},
+{"name":"CleanBrowsing Family","primary":"185.228.168.168","secondary":"185.228.169.168","sni":"family-filter-dns.cleanbrowsing.org","doh":"https://doh.cleanbrowsing.org/doh/family-filter/","protocols":["UDP","TCP","DoT","DoH"]},
+{"name":"Control D Unfiltered","primary":"76.76.2.0","secondary":"76.76.10.0","sni":"p0.freedns.controld.com","doh":"https://freedns.controld.com/p0","protocols":["UDP","TCP","DoT","DoH"]}
+]
