@@ -33,3 +33,25 @@ def test(job):
         result.update(status=type(e).__name__,error=str(e),rcode='',answers=[],raw='')
     result['ms']=round((time.monotonic()-start)*1000,1)
     return result
+
+def validate_providers(items):
+    if not isinstance(items,list): raise ValueError('Provider catalog must be a list')
+    seen=set()
+    for p in items:
+        if not isinstance(p,dict): raise ValueError('Provider must be an object')
+        if any(not isinstance(p.get(k),str) or not p[k].strip() for k in ('name','primary')):
+            raise ValueError('Provider name and primary target required')
+        if any(not isinstance(p.get(k,''),str) for k in ('secondary','sni','doh')):
+            raise ValueError('Provider fields must be strings')
+        protocols=p.get('protocols',list(PORTS))
+        if not isinstance(protocols,list) or not protocols or any(x not in PORTS for x in protocols):
+            raise ValueError('Invalid provider protocols')
+        if p['name'] in seen: raise ValueError('Duplicate provider name')
+        seen.add(p['name'])
+
+def csv_safe(value):
+    if isinstance(value,str) and value.lstrip().startswith(('=','+','-','@')):
+        return "'"+value
+    if isinstance(value,str) and value.startswith(('\t','\r','\n')):
+        return "'"+value
+    return value

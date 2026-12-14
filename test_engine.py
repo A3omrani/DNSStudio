@@ -52,5 +52,15 @@ class EngineTests(unittest.TestCase):
         with patch('engine.dns.query.udp',return_value=dns.message.make_response(dns.message.make_query('other.example','A'))):
             self.assertEqual(engine.test(self.job())['status'],'ValueError')
 
+    def test_validate_catalog(self):
+        engine.validate_providers([dict(name='Test',primary='192.0.2.1',protocols=['UDP'])])
+        for bad in ({},[{}],[dict(name='x',primary='a',protocols='UDP')],[dict(name='x',primary='a'),dict(name='x',primary='b')]):
+            with self.assertRaises(ValueError): engine.validate_providers(bad)
+
+    def test_csv_safe(self):
+        self.assertEqual(engine.csv_safe('=1+1'),"'=1+1")
+        self.assertEqual(engine.csv_safe('  @SUM(A1)'),"'  @SUM(A1)")
+        self.assertEqual(engine.csv_safe(53),53)
+
 if __name__=='__main__':
     unittest.main()
